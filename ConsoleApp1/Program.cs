@@ -70,23 +70,3 @@ class Program
 }
 
 
-User class banti hai
-username, email, age store hota hai
-Login(), Logout(), ShowDetails() methods hotay hain
-Admin class User se inherit karti hai
-Admin ke paas User ki sari properties/methods aa jati hain
-extra cheezen: Role, Phone
-extra methods: product wali actions
-Method overriding
-Admin apna Login() bana leta hai
-jab admin.Login() call hota hai → “Admin is logged in” print hota hai
-Main function
-pehle User ka object banta hai → normal user flow run hota hai
-phir Admin ka object banta hai → admin ka extended flow run hota hai
-
-
-Easy Concept Yaad Rakh:
-User = normal account
-Admin = special user (inherit User)
-override Login = admin ka different login message
-Main = objects banake functions call
