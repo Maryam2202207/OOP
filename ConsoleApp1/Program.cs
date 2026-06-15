@@ -1,72 +1,269 @@
-﻿using System;
-using System.Security.Principal;
+﻿//using System;
+//using System.Security.Principal;
 
-class User
+//class User
+//{
+//    public string Username, Email;
+//    public int Age;
+
+//    public User(string u, string e, int a)
+//    {
+//        Username = u;
+//        Email = e;
+//        Age = a;
+//    }
+
+//    public virtual void Login()
+//    {
+//        Console.WriteLine("User login");
+//    }
+
+//    public void Logout()
+//    {
+//        Console.WriteLine("User logout");
+//    }
+
+//    public void Show()
+//    {
+//        Console.WriteLine(Username + " " + Email + " " + Age);
+//    }
+//}
+
+//class Admin : User
+//{
+//    public string Phone;
+
+//    public Admin(string u, string e, int a, string p)
+//        : base(u, e, a)
+//    {
+//        Phone = p;
+//    }
+
+//    public override void Login()
+//    {
+//        Console.WriteLine("Admin login");
+//    }
+
+//    public void Products()
+//    {
+//        Console.WriteLine("Add / Edit / Show products");
+//    }
+//}
+
+//class Program
+//{
+//    static void Main()
+//    {
+//        User u = new User("Ali", "ali@gmail.com", 20);
+//        u.Login();
+//        u.Show();
+//        u.Logout();
+
+//        Console.WriteLine("-----");
+
+//        Admin a = new Admin("Ahmed", "ahmed@gmail.com", 30, "0300");
+//        a.Login();
+//        a.Show();
+//        a.Products();
+//        a.Logout();
+//    }
+//}
+
+
+using System;
+using System.Collections.Generic;
+
+namespace ToolVehicleTaxManagement
 {
-    public string Username, Email;
-    public int Age;
-
-    public User(string u, string e, int a)
+    // Base abstract class for all tool vehicles
+    public abstract class ToolVehicle
     {
-        Username = u;
-        Email = e;
-        Age = a;
+        public int VehicleID { get; set; }
+        public string RegNo { get; set; }
+        public string Model { get; set; }
+        public string Brand { get; set; }
+        public decimal BasePrice { get; set; }
+        public string VehicleType { get; set; }
+
+        // Static Properties
+        public static int TotalVehicles = 0;
+        public static int TotalTaxPayingVehicles = 0;
+        public static int TotalNonTaxPayingVehicles = 0;
+        public static decimal TotalTaxCollected = 0;
+
+        public ToolVehicle(int vehicleID, string regNo, string model,
+                           string brand, decimal basePrice, string vehicleType)
+        {
+            VehicleID = vehicleID;
+            RegNo = regNo;
+            Model = model;
+            Brand = brand;
+            BasePrice = basePrice;
+            VehicleType = vehicleType;
+
+            TotalVehicles++;
+        }
+
+        public abstract void PayTax();
+
+        public void PassWithoutPaying()
+        {
+            TotalNonTaxPayingVehicles++;
+            Console.WriteLine($"{VehicleType} passed without paying tax.");
+        }
     }
 
-    public virtual void Login()
+    // Car Class
+    public class Car : ToolVehicle
     {
-        Console.WriteLine("User login");
+        public Car(int id, string regNo, string model,
+                   string brand, decimal price)
+            : base(id, regNo, model, brand, price, "Car")
+        {
+        }
+
+        public override void PayTax()
+        {
+            decimal tax = 2;
+            TotalTaxCollected += tax;
+            TotalTaxPayingVehicles++;
+
+            Console.WriteLine($"Car Tax Paid: ${tax}");
+        }
     }
 
-    public void Logout()
+    // Bike Class
+    public class Bike : ToolVehicle
     {
-        Console.WriteLine("User logout");
+        public Bike(int id, string regNo, string model,
+                    string brand, decimal price)
+            : base(id, regNo, model, brand, price, "Bike")
+        {
+        }
+
+        public override void PayTax()
+        {
+            decimal tax = 1;
+            TotalTaxCollected += tax;
+            TotalTaxPayingVehicles++;
+
+            Console.WriteLine($"Bike Tax Paid: ${tax}");
+        }
     }
 
-    public void Show()
+    // Heavy Vehicle Class
+    public class HeavyVehicle : ToolVehicle
     {
-        Console.WriteLine(Username + " " + Email + " " + Age);
+        public HeavyVehicle(int id, string regNo, string model,
+                            string brand, decimal price)
+            : base(id, regNo, model, brand, price, "Heavy Vehicle")
+        {
+        }
+
+        public override void PayTax()
+        {
+            decimal tax = 4;
+            TotalTaxCollected += tax;
+            TotalTaxPayingVehicles++;
+
+            Console.WriteLine($"Heavy Vehicle Tax Paid: ${tax}");
+        }
+    }
+
+    class Program
+    {
+        static List<ToolVehicle> vehicles = new List<ToolVehicle>();
+
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine("\n===== TOOL VEHICLE TAX MANAGEMENT SYSTEM =====");
+                Console.WriteLine("1. Add Car");
+                Console.WriteLine("2. Add Bike");
+                Console.WriteLine("3. Add Heavy Vehicle");
+                Console.WriteLine("4. Show Report");
+                Console.WriteLine("5. Exit");
+                Console.Write("Enter Choice: ");
+
+                int choice = Convert.ToInt32(Console.ReadLine());
+
+                switch (choice)
+                {
+                    case 1:
+                        AddVehicle("Car");
+                        break;
+
+                    case 2:
+                        AddVehicle("Bike");
+                        break;
+
+                    case 3:
+                        AddVehicle("Heavy");
+                        break;
+
+                    case 4:
+                        ShowReport();
+                        break;
+
+                    case 5:
+                        return;
+
+                    default:
+                        Console.WriteLine("Invalid Choice!");
+                        break;
+                }
+            }
+        }
+
+        static void AddVehicle(string type)
+        {
+            Console.Write("Vehicle ID: ");
+            int id = Convert.ToInt32(Console.ReadLine());
+
+            Console.Write("Registration No: ");
+            string regNo = Console.ReadLine();
+
+            Console.Write("Model: ");
+            string model = Console.ReadLine();
+
+            Console.Write("Brand: ");
+            string brand = Console.ReadLine();
+
+            Console.Write("Base Price: ");
+            decimal price = Convert.ToDecimal(Console.ReadLine());
+
+            ToolVehicle vehicle = null;
+
+            if (type == "Car")
+                vehicle = new Car(id, regNo, model, brand, price);
+
+            else if (type == "Bike")
+                vehicle = new Bike(id, regNo, model, brand, price);
+
+            else if (type == "Heavy")
+                vehicle = new HeavyVehicle(id, regNo, model, brand, price);
+
+            vehicles.Add(vehicle);
+
+            Console.Write("Pay Tax? (Y/N): ");
+            string answer = Console.ReadLine().ToUpper();
+
+            if (answer == "Y")
+                vehicle.PayTax();
+            else
+                vehicle.PassWithoutPaying();
+
+            Console.WriteLine("Vehicle Added Successfully!");
+        }
+
+        static void ShowReport()
+        {
+            Console.WriteLine("\n===== REPORT =====");
+            Console.WriteLine($"Total Vehicles: {ToolVehicle.TotalVehicles}");
+            Console.WriteLine($"Tax Paying Vehicles: {ToolVehicle.TotalTaxPayingVehicles}");
+            Console.WriteLine($"Non Tax Paying Vehicles: {ToolVehicle.TotalNonTaxPayingVehicles}");
+            Console.WriteLine($"Total Tax Collected: ${ToolVehicle.TotalTaxCollected}");
+        }
     }
 }
-
-class Admin : User
-{
-    public string Phone;
-
-    public Admin(string u, string e, int a, string p)
-        : base(u, e, a)
-    {
-        Phone = p;
-    }
-
-    public override void Login()
-    {
-        Console.WriteLine("Admin login");
-    }
-
-    public void Products()
-    {
-        Console.WriteLine("Add / Edit / Show products");
-    }
-}
-
-class Program
-{
-    static void Main()
-    {
-        User u = new User("Ali", "ali@gmail.com", 20);
-        u.Login();
-        u.Show();
-        u.Logout();
-
-        Console.WriteLine("-----");
-
-        Admin a = new Admin("Ahmed", "ahmed@gmail.com", 30, "0300");
-        a.Login();
-        a.Show();
-        a.Products();
-        a.Logout();
-    }
-}
-
-
